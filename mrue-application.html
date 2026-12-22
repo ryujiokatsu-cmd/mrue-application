@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MRUE Application</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;color:#fff;font-family:Inter,-apple-system,"Segoe UI",sans-serif;min-height:100vh;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:-1}
+header{text-align:center;padding:32px 16px 24px;border-bottom:1px solid #2a2a2e}
+.emblem{width:110px;height:110px;filter:drop-shadow(0 0 16px #fff6);animation:float 4s ease-in-out infinite}
+h1{font-size:clamp(20px,6vw,34px);letter-spacing:.25em;margin-top:8px;background:linear-gradient(100deg,#fff 40%,#777 50%,#fff 60%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+.sub{color:#999;font-size:clamp(8px,2.5vw,12px);letter-spacing:.3em;margin:10px 0 22px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+nav button{background:#08080a;color:#aaa;border:1px solid #222;border-radius:12px;padding:14px 18px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:.3s}
+nav button.on{color:#fff;background:linear-gradient(#2c2b31,#141418);border-color:#999;box-shadow:0 0 24px #fff3}
+section{display:none;width:calc(100% - 28px);max-width:520px;margin:32px auto;padding:30px 24px;background:#141417ee;border:1px solid #333;border-radius:28px}
+section.on{display:block;animation:rise .6s ease both}
+.step{font-size:11px;letter-spacing:.28em;color:#ccc}
+h2{font-size:28px;margin:12px 0}
+p{color:#999;line-height:1.5}
+hr{border:0;border-top:1px solid #2a2a2e;margin:24px 0}
+label{display:block;font-size:11px;letter-spacing:.2em;color:#999;margin:16px 0 8px;text-transform:uppercase}
+input,select{width:100%;padding:14px;border-radius:12px;border:1px solid #333;background:#08080a;color:#fff;font-size:16px;transition:.3s}
+input:focus,select:focus{outline:0;border-color:#ddd;box-shadow:0 0 14px #fff3}
+.go{width:100%;margin-top:24px;padding:16px;border:0;border-radius:12px;font-weight:700;letter-spacing:.15em;background:linear-gradient(100deg,#ddd 40%,#fff 50%,#bbb 60%);background-size:250% 100%;animation:shine 3s linear infinite;cursor:pointer}
+.go:active{transform:scale(.97)}
+#toast{position:fixed;left:16px;right:16px;bottom:20px;max-width:480px;margin:auto;padding:18px 22px;background:#121215;border:1px solid #555;border-radius:24px;transform:translateY(160%);visibility:hidden;transition:.5s}
+#toast.on{transform:none;visibility:visible}
+@keyframes float{50%{transform:translateY(-8px)}}
+@keyframes shine{to{background-position:-250% 0}}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<header>
+  <svg class="emblem" viewBox="0 0 100 100" fill="none" stroke="#ddd" stroke-width="2">
+    <circle cx="50" cy="50" r="44"/>
+    <path fill="#ddd" d="M50 18l8 24 24 8-24 8-8 24-8-24-24-8 24-8z"/>
+  </svg>
+  <h1>MRUE APPLICATION</h1>
+  <div class="sub">OFFICIAL APPLICATION &amp; VOTING PORTAL</div>
+  <nav>
+    <button class="on" data-t="app">Application</button>
+    <button data-t="vote">Votings</button>
+    <button data-t="head">Headshots</button>
+    <button data-t="redeem">Redeem</button>
+    <button data-t="admin">Admin</button>
+  </nav>
+</header>
+
+<section id="app" class="on">
+  <div class="step">✦ STEP 01 • OFFICIAL ENTRY</div>
+  <h2>Candidate Application Form</h2>
+  <p>Complete all required fields accurately. Each country can only be claimed once.</p>
+  <hr>
+  <form id="form">
+    <div class="step">ACCOUNT DETAILS</div>
+    <label for="rbx">Roblox Username</label><input id="rbx" required>
+    <label for="dc">Discord Username</label><input id="dc" required>
+    <label for="country">Country</label>
+    <select id="country" required>
+      <option value="">Select a country</option>
+      <option>Brazil</option><option>Egypt</option><option>France</option><option>India</option>
+      <option>Mexico</option><option>Philippines</option><option>Thailand</option><option>Venezuela</option>
+    </select>
+    <button class="go">SUBMIT APPLICATION</button>
+  </form>
+</section>
+<section id="vote"><h2>Votings</h2><p>Voting has not opened yet.</p></section>
+<section id="head"><h2>Headshots</h2><p>Official headshots will appear here.</p></section>
+<section id="redeem"><h2>Redeem</h2><p>Code redemption is coming soon.</p></section>
+<section id="admin"><h2>Admin</h2><p>Restricted to management.</p></section>
+
+<div id="toast" role="status"><b id="tt"></b><p id="tm"></p></div>
+
+<script>
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button,section').forEach(e=>e.classList.remove('on'));
+  b.classList.add('on');
+  document.getElementById(b.dataset.t).classList.add('on');
+});
+
+let timer;
+document.getElementById('form').onsubmit=e=>{
+  e.preventDefault();
+  const sel=document.getElementById('country'), opt=sel.selectedOptions[0];
+  document.getElementById('tt').textContent='PREVIEW ONLY';
+  document.getElementById('tm').textContent=opt.text+' marked as claimed. Nothing was sent or saved.';
+  opt.disabled=true; opt.text+=' (claimed)';
+  e.target.reset();
+  const t=document.getElementById('toast');
+  t.classList.add('on'); clearTimeout(timer);
+  timer=setTimeout(()=>t.classList.remove('on'),3500);
+};
+
+const c=document.getElementById('sky'), x=c.getContext('2d');
+let stars=[], shot=null;
+function size(){
+  c.width=innerWidth; c.height=innerHeight;
+  stars=Array.from({length:90},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.8+.3,s:Math.random()*.3+.05,p:Math.random()*6}));
+}
+function draw(t){
+  x.clearRect(0,0,c.width,c.height);
+  for(const s of stars){
+    s.y-=s.s; if(s.y<0)s.y=c.height;
+    x.fillStyle=`rgba(255,255,255,${.4+.4*Math.sin(t/700+s.p)})`;
+    x.beginPath(); x.arc(s.x,s.y,s.r,0,7); x.fill();
+  }
+  if(!shot&&Math.random()<.006) shot={x:Math.random()*c.width,y:Math.random()*c.height/2,a:1};
+  if(shot){
+    x.strokeStyle=`rgba(255,255,255,${shot.a})`;
+    x.beginPath(); x.moveTo(shot.x,shot.y); x.lineTo(shot.x-60,shot.y+40); x.stroke();
+    shot.x+=7; shot.y-=4.7; shot.a-=.02;
+    if(shot.a<=0)shot=null;
+  }
+  requestAnimationFrame(draw);
+}
+addEventListener('resize',size); size(); requestAnimationFrame(draw);
+</script>
+</body>
+</html>
